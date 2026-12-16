@@ -1,0 +1,25 @@
+name: Deballer le site
+on:
+  push:
+    paths:
+      - .github/workflows/unpack.yml
+      - pono-site.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompresser pono-site.zip a la racine
+        run: |
+          if [ ! -f pono-site.zip ]; then echo "Pas de zip, rien a faire"; exit 0; fi
+          unzip -o pono-site.zip -d .
+          git rm -q pono-site.zip
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Mise en ligne des jeux PoNo"
+          git push
