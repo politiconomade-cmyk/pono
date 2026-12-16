@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chrono PoNo</title>
+<meta name="claude:search" content="Jeu d'ambiance à faire deviner sur un seul téléphone, avec près de 200 cartes sur la politique : personnalités, institutions, notions et événements. Les équipes jouent trois manches chronométrées (parler, un seul mot, mime) et comptent leurs points. Cartes crème bordées de rouge, le mot dans un bandeau rouge écrit à la main, sur papier crème, dans l'esprit d'un jeu de société de type Time's Up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Short+Stack&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#FFF4D8;--ink:#000000;--soft:#000000a6;--line:#00000033;--red:#FF0000;
+--pink:#FFDAE5;--sky:#E0F5FF;--lav:#E3DEFF;--white:#FFFBF0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Short Stack","Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Short Stack",sans-serif;font-weight:700;line-height:1.1;margin:0}
+.pf{display:inline-flex;flex-wrap:wrap;align-items:flex-start;column-gap:.4em;max-width:100%;vertical-align:middle}
+.pf.num{column-gap:.03em}
+.pf i{display:block;flex:none;margin-block:-.24em -.3em;width:calc(1em*var(--w)/var(--f));height:calc(1em*var(--h)/var(--f));background:currentColor;-webkit-mask:url(ponofont.png?v=4) no-repeat;mask:url(ponofont.png?v=4) no-repeat;-webkit-mask-size:calc(1em*var(--aw)/var(--f)) calc(1em*var(--ah)/var(--f));mask-size:calc(1em*var(--aw)/var(--f)) calc(1em*var(--ah)/var(--f));-webkit-mask-position:calc(-1em*var(--x)/var(--f)) calc(-1em*var(--y)/var(--f));mask-position:calc(-1em*var(--x)/var(--f)) calc(-1em*var(--y)/var(--f))}
+.pf b{font-family:"Short Stack",sans-serif;font-weight:700;line-height:1.52}
+.c{justify-content:center}
+h1,h2,h3{display:flex;flex-wrap:wrap;column-gap:.4em;align-items:center}
+body::before,body::after{content:"";position:fixed;width:130px;height:18px;background:var(--red);pointer-events:none;z-index:0}
+body::before{top:12px;left:-42px;transform:rotate(-45deg)}body::after{bottom:12px;right:-42px;transform:rotate(-45deg)}
+main{position:relative;z-index:1}
+.logo{font-size:24px;display:inline-flex;align-items:center;gap:.35em}.logo .red{display:inline-flex;margin-left:.3em}.logo{flex:none}
+.toplogo{height:46px;width:auto;display:block}
+.hl{padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.9}
+button,input{font:inherit}
+button{cursor:pointer;border:2.5px solid var(--ink);background:var(--white);color:var(--ink);border-radius:14px;min-height:48px;padding:10px 20px;font-family:"Short Stack",sans-serif;font-weight:700;font-size:18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button.go{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.35;cursor:default}
+main{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(40px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.red{color:var(--red)}
+.grow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-block:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.muted{color:var(--soft)}
+/* Carte PoNo : même dessin que les cartes Canva du PoNo Time's Up, en rouge PoNo */
+.card{--k:var(--red);position:relative;aspect-ratio:1.45;border:7px solid var(--k);border-radius:20px;background:var(--paper);overflow:hidden;color:var(--k);font-size:16px}
+.card>*{position:absolute;z-index:1}
+.card .hd{left:6%;top:6%;font-size:1em;color:var(--k)}
+.card .hd2{right:6%;bottom:6%;font-size:1em;color:var(--k);transform:rotate(180deg)}
+.rib{background:var(--k);color:var(--paper);clip-path:polygon(1.1em 0,calc(100% - 1.1em) 0,100% 50%,calc(100% - 1.1em) 100%,1.1em 100%,0 50%);padding:.7em 1.9em;text-align:center;display:flex;justify-content:center;align-items:center}
+.card .r1{left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:84%;min-width:52%;font-size:1.7em}
+.card .r1.long{font-size:1.25em}
+.back{aspect-ratio:1.45;border:7px solid var(--red);border-radius:20px;background:#fff url(card-back.png) center/cover}
+.play{width:100%;font-size:clamp(13px,4vw,18px)}
+.play .r1{font-size:1.8em}.play .r1.long{font-size:1.3em}
+/* Accueil */
+.fan{position:relative;height:min(40vh,300px);margin-block:6px}
+.fan>*{position:absolute;left:50%;top:50%;width:min(68vw,320px);font-size:clamp(9px,2.7vw,14px)}
+.hero h1{font-size:clamp(40px,11vw,54px)}
+.hero p{margin:14px 0 0;max-width:38ch}
+/* Réglages */
+label{font-size:20px;display:block;margin-bottom:8px}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2.5px solid var(--line);border-radius:14px;background:var(--white);color:var(--ink);font-size:16px}
+.seg{display:flex;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--white)}
+.seg button{flex:1;border:0;border-radius:0;min-height:44px;padding:8px}
+.seg button+button{border-left:2.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.teams{display:grid;gap:10px}
+.team{display:flex;gap:8px;align-items:center}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;border:2.5px solid var(--ink)}
+.team button{min-height:44px;width:44px;padding:0;flex:none}
+/* Chrono */
+.clock{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:16px;border-radius:999px;border:2.5px solid var(--ink);overflow:hidden;background:var(--white)}
+.bar i{display:block;height:100%;background:var(--red);transition:width .2s linear}
+.clock b{font-size:34px;min-width:2.2ch;text-align:right;font-weight:400}
+.clock.hurry b{color:var(--red)}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.big button{min-height:66px;font-size:19px}
+/* Manches */
+.round{border-radius:22px;padding:22px;border:2.5px solid var(--ink)}
+.round h2{font-size:clamp(30px,8vw,42px);margin-block:6px 10px}
+.round p{margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
+.steps span{height:8px;border-radius:999px;background:var(--line)}
+.steps span.on{background:var(--ink)}
+.score{display:grid;gap:8px}
+.score div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border:2.5px solid var(--line);border-radius:16px;background:var(--white)}
+.score div.win{border-color:var(--red)}
+.score span{font-weight:700}
+.score em{font-style:normal;font-size:28px}
+.facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{padding:12px 14px;border-radius:16px;background:var(--white);border:2.5px solid var(--ink);border-left-width:10px}
+.facts .pf{font-size:20px}
+.rb{display:flex;align-items:center;gap:12px;border:3px solid var(--ink);border-radius:16px;padding:8px 14px 8px 8px;background:var(--rc)}
+.rb .n{background:var(--ink);color:var(--paper);border-radius:11px;padding:6px 12px;font-size:26px;line-height:1;display:flex;align-items:center}
+.rb .t{font-size:20px;line-height:1.15;display:flex;flex-direction:column;gap:2px}
+.rb .of{font-style:normal;font-size:13px;color:var(--muted);font-family:"Short Stack",sans-serif}
+.rb .n{font-size:30px;min-width:1.6em;justify-content:center}
+.rb small{display:block;font-size:13px;color:var(--muted);font-family:"Short Stack",sans-serif}
+.again{position:absolute;right:5%;top:6%;z-index:2;background:var(--ink);color:var(--paper);font-size:.8em;border-radius:999px;padding:2px 10px;font-family:"Short Stack",sans-serif;font-weight:700}
+.who{border:3px solid var(--ink);border-radius:22px;background:var(--wc);padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.who .pass{justify-content:center}
+.same{border:2.5px dashed var(--ink);border-radius:14px;padding:10px 14px;background:var(--white);margin-top:14px!important;font-weight:700}
+.tr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.rs{min-height:34px;padding:4px 12px;font-size:14px;border-radius:999px;border-width:2px}
+.rs.sure{background:var(--red);border-color:var(--red);color:#fff}
+.tm{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--wc);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
+.tm .nm{font-size:24px;font-weight:700;line-height:1.1;min-width:0}
+.tm .ct{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;flex:none}
+.tm .ct b{background:var(--ink);color:var(--paper);border-radius:11px;padding:4px 12px;font-size:28px;font-weight:400;line-height:1;display:flex}
+.recap{display:grid;gap:12px}
+.rulesbtn{width:100%;background:var(--white)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{min-height:54px;padding:6px 4px;font-size:14px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;background:var(--tc,var(--white))}
+.tabs button .pf{justify-content:center}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);box-shadow:0 4px 0 var(--red)}
+.tabs .num{font-size:22px}.tabs .gen{font-size:17px}
+.rp{border:3px solid var(--ink);border-radius:20px;background:var(--rc,var(--white));padding:18px;display:flex;flex-direction:column;gap:12px}
+.rp h3{font-size:24px;gap:.35em}.rp h3 .rn{flex-basis:100%;margin-top:4px}.rp .hn{background:var(--ink);color:var(--paper);border-radius:10px;padding:5px 10px;display:flex;line-height:1}
+.rp ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.rp .bk{background:var(--white);border:2px solid var(--ink);border-radius:14px;padding:10px 14px}
+.rp .bk>b{display:inline-block;font-size:14px;margin-bottom:6px;background:var(--ink);color:var(--paper);border-radius:999px;padding:1px 12px;letter-spacing:.02em}
+.rp .no{border-color:var(--red)}.rp .no>b{background:var(--red);color:#fff}
+.rp p{margin:0}
+.rc{border:3px solid var(--ink);border-radius:18px;background:var(--white);overflow:hidden}
+.rc.win{border-color:var(--red);box-shadow:4px 4px 0 var(--red)}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--wc);padding:10px 14px;border-bottom:2.5px solid var(--ink)}
+.rh .nm{font-size:22px;font-weight:700}
+.rt{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;flex:none}
+.rt b{background:var(--ink);color:var(--paper);border-radius:10px;padding:4px 10px;font-size:26px;font-weight:400;display:flex}
+.rm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 12px 4px}
+.rm>div{border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rm>div.w{border-color:var(--ink);background:var(--rc)}
+.rm b{font-size:28px;font-weight:400;display:flex}
+.rm small{font-size:12px;font-weight:700;color:var(--muted)}
+.rm .w small{color:var(--ink)}
+.rw{margin:0;padding:4px 14px 12px;font-weight:700;font-size:15px}
+.chip{font-size:13px;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);white-space:nowrap}
+.pass{font-size:clamp(30px,9vw,40px);font-weight:700;line-height:1.1;display:flex;gap:12px;align-items:center}
+.flash{animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.97)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"><p>Chargement du jeu…</p></main>
+<script>
+{
+const PF={"w":2048,"h":5297,"items":{"B|à":[0,0,32,107,70.6,79.0],"B|11":[36,0,40,107,70.6,79.0],"B|18":[80,0,61,107,70.6,79.0],"B|68":[145,0,78,107,70.6,79.0],"B|DE":[227,0,88,107,70.6,79.0],"B|DU":[319,0,93,107,70.6,79.0],"B|Je":[416,0,78,107,70.6,79.0],"B|LA":[498,0,84,107,70.6,79.0],"B|LE":[586,0,79,107,70.6,79.0],"B|La":[669,0,70,107,70.6,79.0],"B|Le":[743,0,72,107,70.6,79.0],"B|UN":[819,0,100,107,70.6,79.0],"B|Xi":[923,0,71,107,70.6,79.0],"B|de":[998,0,75,107,70.6,79.0],"B|du":[1077,0,73,107,70.6,79.0],"B|la":[1154,0,53,107,70.6,79.0],"B|le":[1211,0,54,107,70.6,79.0],"B|CDD":[1269,0,133,107,70.6,79.0],"B|CDI":[1406,0,113,107,70.6,79.0],"B|COP":[1523,0,132,107,70.6,79.0],"B|FMI":[1659,0,129,107,70.6,79.0],"B|ISF":[1792,0,108,107,70.6,79.0],"B|JEU":[1904,0,137,107,70.6,79.0],"B|Joe":[0,111,117,107,70.6,79.0],"B|Les":[121,111,108,107,70.6,79.0],"B|MOT":[233,111,159,107,70.6,79.0],"B|Mai":[396,111,118,107,70.6,79.0],"B|ONG":[518,111,147,107,70.6,79.0],"B|ONU":[669,111,151,107,70.6,79.0],"B|PIB":[824,111,107,107,70.6,79.0],"B|PMA":[935,111,152,107,70.6,79.0],"B|Pen":[1091,111,116,107,70.6,79.0],"B|SUR":[1211,111,127,107,70.6,79.0],"B|TVA":[1342,111,144,107,70.6,79.0],"B|der":[1490,111,111,107,70.6,79.0],"B|des":[1605,111,111,107,70.6,79.0],"B|jeu":[1720,111,92,107,70.6,79.0],"B|les":[1816,111,90,107,70.6,79.0],"B|mur":[1910,111,117,107,70.6,79.0],"B|par":[0,222,111,107,70.6,79.0],"B|une":[115,222,112,107,70.6,79.0],"B|von":[231,222,117,107,70.6,79.0],"B|49.3":[352,222,144,107,70.6,79.0],"B|Blum":[500,222,145,107,70.6,79.0],"B|Coup":[649,222,155,107,70.6,79.0],"B|Cour":[808,222,148,107,70.6,79.0],"B|Fake":[960,222,155,107,70.6,79.0],"B|Hard":[1119,222,157,107,70.6,79.0],"B|Hugo":[1280,222,161,107,70.6,79.0],"B|Jean":[1445,222,158,107,70.6,79.0],"B|King":[1607,222,151,107,70.6,79.0],"B|Léon":[1762,222,152,107,70.6,79.0],"B|OTAN":[0,333,200,107,70.6,79.0],"B|PONO":[204,333,192,107,70.6,79.0],"B|PoNo":[400,333,169,107,70.6,79.0],"B|SEUL":[573,333,184,107,70.6,79.0],"B|Soft":[761,333,144,107,70.6,79.0],"B|Taxe":[909,333,157,107,70.6,79.0],"B|Veil":[1070,333,131,107,70.6,79.0],"B|Vote":[1205,333,151,107,70.6,79.0],"B|avec":[1360,333,148,107,70.6,79.0],"B|juin":[1512,333,120,107,70.6,79.0],"B|mort":[1636,333,151,107,70.6,79.0],"B|news":[1791,333,165,107,70.6,79.0],"B|pour":[0,444,148,107,70.6,79.0],"B|rose":[152,444,137,107,70.6,79.0],"B|suis":[293,444,131,107,70.6,79.0],"B|tour":[428,444,135,107,70.6,79.0],"B|tous":[567,444,134,107,70.6,79.0],"B|Appel":[705,444,194,107,70.6,79.0],"B|BRICS":[903,444,194,107,70.6,79.0],"B|Baker":[1101,444,190,107,70.6,79.0],"B|Biden":[1295,444,182,107,70.6,79.0],"B|Black":[1481,444,174,107,70.6,79.0],"B|Borne":[1659,444,188,107,70.6,79.0],"B|C'est":[1851,444,162,107,70.6,79.0],"B|Chute":[0,555,182,107,70.6,79.0],"B|Dette":[186,555,179,107,70.6,79.0],"B|Faure":[369,555,181,107,70.6,79.0],"B|Front":[554,555,184,107,70.6,79.0],"B|GAGNE":[742,555,243,107,70.6,79.0],"B|Garde":[989,555,193,107,70.6,79.0],"B|Greta":[1186,555,182,107,70.6,79.0],"B|Grève":[1372,555,194,107,70.6,79.0],"B|Hôtel":[1570,555,176,107,70.6,79.0],"B|Impôt":[1750,555,191,107,70.6,79.0],"B|Jadot":[0,666,192,107,70.6,79.0],"B|Leyen":[196,666,189,107,70.6,79.0],"B|Lives":[389,666,173,107,70.6,79.0],"B|Lobby":[566,666,196,107,70.6,79.0],"B|MIMEZ":[766,666,248,107,70.6,79.0],"B|Maire":[1018,666,194,107,70.6,79.0],"B|MeToo":[1216,666,225,107,70.6,79.0],"B|Obama":[1445,666,214,107,70.6,79.0],"B|Paris":[1663,666,166,107,70.6,79.0],"B|Parti":[1833,666,158,107,70.6,79.0],"B|Peine":[0,777,181,107,70.6,79.0],"B|Pride":[185,777,174,107,70.6,79.0],"B|Prise":[363,777,168,107,70.6,79.0],"B|Sénat":[535,777,187,107,70.6,79.0],"B|TEMPS":[726,777,237,107,70.6,79.0],"B|Temps":[967,777,214,107,70.6,79.0],"B|Tirer":[1185,777,177,107,70.6,79.0],"B|Trump":[1366,777,208,107,70.6,79.0],"B|Union":[1578,777,191,107,70.6,79.0],"B|blanc":[1773,777,177,107,70.6,79.0],"B|parti":[0,888,160,107,70.6,79.0],"B|power":[164,888,207,107,70.6,79.0],"B|Angela":[375,888,227,107,70.6,79.0],"B|Barack":[606,888,222,107,70.6,79.0],"B|Bayrou":[832,888,216,107,70.6,79.0],"B|Berlin":[1052,888,196,107,70.6,79.0],"B|Brexit":[1252,888,204,107,70.6,79.0],"B|CHRONO":[1460,888,293,107,70.6,79.0],"B|Cancel":[1757,888,217,107,70.6,79.0],"B|Chirac":[0,999,211,107,70.6,79.0],"B|Chrono":[215,999,234,107,70.6,79.0],"B|Classe":[453,999,207,107,70.6,79.0],"B|Donald":[664,999,225,107,70.6,79.0],"B|Député":[893,999,229,107,70.6,79.0],"B|FAITES":[1126,999,251,107,70.6,79.0],"B|France":[1381,999,224,107,70.6,79.0],"B|Gaulle":[1609,999,200,107,70.6,79.0],"B|Gilets":[1813,999,194,107,70.6,79.0],"B|Gisèle":[0,1110,204,107,70.6,79.0],"B|Gouges":[208,1110,232,107,70.6,79.0],"B|Guerre":[444,1110,222,107,70.6,79.0],"B|Halimi":[670,1110,206,107,70.6,79.0],"B|Jaurès":[880,1110,220,107,70.6,79.0],"B|Jordan":[1104,1110,233,107,70.6,79.0],"B|Louise":[1341,1110,207,107,70.6,79.0],"B|Luther":[1552,1110,215,107,70.6,79.0],"B|MANCHE":[0,1221,307,107,70.6,79.0],"B|Macron":[311,1221,246,107,70.6,79.0],"B|Mandat":[561,1221,252,107,70.6,79.0],"B|Marine":[817,1221,237,107,70.6,79.0],"B|Martin":[1058,1221,226,107,70.6,79.0],"B|Matter":[1288,1221,231,107,70.6,79.0],"B|Merkel":[1523,1221,237,107,70.6,79.0],"B|Michel":[1764,1221,224,107,70.6,79.0],"B|Motion":[0,1332,233,107,70.6,79.0],"B|Moulin":[237,1332,223,107,70.6,79.0],"B|Médias":[464,1332,238,107,70.6,79.0],"B|Nelson":[706,1332,227,107,70.6,79.0],"B|Nomade":[937,1332,259,107,70.6,79.0],"B|Nombre":[1200,1332,256,107,70.6,79.0],"B|Olympe":[1460,1332,238,107,70.6,79.0],"B|PARLEZ":[1702,1332,263,107,70.6,79.0],"B|PARTIE":[0,1443,256,107,70.6,79.0],"B|PASSEZ":[260,1443,258,107,70.6,79.0],"B|Palais":[522,1443,193,107,70.6,79.0],"B|Parité":[719,1443,200,107,70.6,79.0],"B|Passer":[923,1443,218,107,70.6,79.0],"B|Prison":[1145,1443,209,107,70.6,79.0],"B|Préfet":[1358,1443,217,107,70.6,79.0],"B|Retour":[1579,1443,216,107,70.6,79.0],"B|Robert":[1799,1443,224,107,70.6,79.0],"B|RÈGLES":[0,1554,258,107,70.6,79.0],"B|Règles":[262,1554,213,107,70.6,79.0],"B|Sceaux":[479,1554,222,107,70.6,79.0],"B|Simone":[705,1554,232,107,70.6,79.0],"B|Traité":[941,1554,207,107,70.6,79.0],"B|Trouvé":[1152,1554,230,107,70.6,79.0],"B|UNESCO":[1386,1554,278,107,70.6,79.0],"B|Ursula":[1668,1554,207,107,70.6,79.0],"B|Valéry":[0,1665,215,107,70.6,79.0],"B|Victor":[219,1665,210,107,70.6,79.0],"B|cartes":[433,1665,205,107,70.6,79.0],"B|chrono":[642,1665,226,107,70.6,79.0],"B|civile":[872,1665,182,107,70.6,79.0],"B|d'État":[1058,1665,200,107,70.6,79.0],"B|droits":[1262,1665,199,107,70.6,79.0],"B|froide":[1465,1665,212,107,70.6,79.0],"B|jaunes":[1681,1665,207,107,70.6,79.0],"B|l'euro":[0,1776,180,107,70.6,79.0],"B|lancer":[184,1776,207,107,70.6,79.0],"B|partie":[395,1776,202,107,70.6,79.0],"B|social":[601,1776,196,107,70.6,79.0],"B|ÉCOULÉ":[801,1776,269,107,70.6,79.0],"B|Équipe":[1074,1776,223,107,70.6,79.0],"B|équipe":[1301,1776,217,107,70.6,79.0],"B|Accueil":[1522,1776,240,107,70.6,79.0],"B|Ajouter":[1766,1776,247,107,70.6,79.0],"B|Boycott":[0,1887,247,107,70.6,79.0],"B|Censure":[251,1887,262,107,70.6,79.0],"B|Charles":[517,1887,247,107,70.6,79.0],"B|Chômage":[768,1887,286,107,70.6,79.0],"B|Commune":[1058,1887,299,107,70.6,79.0],"B|Conseil":[1361,1887,242,107,70.6,79.0],"B|Contrat":[1607,1887,253,107,70.6,79.0],"B|DEVINER":[0,1998,315,107,70.6,79.0],"B|Députés":[319,1998,265,107,70.6,79.0],"B|Erasmus":[588,1998,268,107,70.6,79.0],"B|Georges":[860,1998,268,107,70.6,79.0],"B|Giscard":[1132,1998,250,107,70.6,79.0],"B|Général":[1386,1998,257,107,70.6,79.0],"B|Isoloir":[1647,1998,220,107,70.6,79.0],"B|Jacques":[0,2109,264,107,70.6,79.0],"B|Jinping":[268,2109,302,107,70.6,79.0],"B|Lanceur":[574,2109,260,107,70.6,79.0],"B|Laïcité":[838,2109,226,107,70.6,79.0],"B|Liberté":[1068,2109,242,107,70.6,79.0],"B|Mandela":[1314,2109,280,107,70.6,79.0],"B|Mariage":[1598,2109,272,107,70.6,79.0],"B|Nicolas":[0,2220,246,107,70.6,79.0],"B|Olivier":[250,2220,233,107,70.6,79.0],"B|Opinion":[487,2220,261,107,70.6,79.0],"B|Passage":[752,2220,259,107,70.6,79.0],"B|Poutine":[1015,2220,246,107,70.6,79.0],"B|Pouvoir":[1265,2220,250,107,70.6,79.0],"B|Premier":[1519,2220,260,107,70.6,79.0],"B|Rejouer":[1783,2220,249,107,70.6,79.0],"B|Sarkozy":[0,2331,266,107,70.6,79.0],"B|Winston":[270,2331,274,107,70.6,79.0],"B|Wokisme":[548,2331,295,107,70.6,79.0],"B|Yannick":[847,2331,273,107,70.6,79.0],"B|censure":[1124,2331,255,107,70.6,79.0],"B|comptes":[1383,2331,269,107,70.6,79.0],"B|culture":[1656,2331,226,107,70.6,79.0],"B|d'achat":[0,2442,239,107,70.6,79.0],"B|fiscale":[243,2442,230,107,70.6,79.0],"B|l'homme":[477,2442,256,107,70.6,79.0],"B|prêt·e,":[737,2442,220,107,70.6,79.0],"B|sociale":[961,2442,234,107,70.6,79.0],"B|ÉGALITÉ":[1199,2442,304,107,70.6,79.0],"B|Égalité":[1507,2442,233,107,70.6,79.0],"B|Équipes":[1744,2442,259,107,70.6,79.0],"B|Évasion":[0,2553,257,107,70.6,79.0],"B|Alliance":[261,2553,271,107,70.6,79.0],"B|Amnistie":[536,2553,294,107,70.6,79.0],"B|Badinter":[834,2553,286,107,70.6,79.0],"B|Banlieue":[1124,2553,276,107,70.6,79.0],"B|Bardella":[1404,2553,269,107,70.6,79.0],"B|Bastille":[1677,2553,247,107,70.6,79.0],"B|Emmanuel":[0,2664,322,107,70.6,79.0],"B|Fascisme":[326,2664,297,107,70.6,79.0],"B|François":[627,2664,284,107,70.6,79.0],"B|Hollande":[915,2664,291,107,70.6,79.0],"B|Jean-Luc":[1210,2664,308,107,70.6,79.0],"B|Marianne":[1522,2664,317,107,70.6,79.0],"B|Marxisme":[0,2775,320,107,70.6,79.0],"B|Matignon":[324,2775,315,107,70.6,79.0],"B|Minorité":[643,2775,293,107,70.6,79.0],"B|Nouvelle":[940,2775,288,107,70.6,79.0],"B|Panthéon":[1232,2775,305,107,70.6,79.0],"B|Politico":[1541,2775,253,107,70.6,79.0],"B|Primaire":[0,2886,281,107,70.6,79.0],"B|Pétition":[285,2886,264,107,70.6,79.0],"B|Retraite":[553,2886,270,107,70.6,79.0],"B|RÉGLAGES":[827,2886,356,107,70.6,79.0],"B|Suffrage":[1187,2886,294,107,70.6,79.0],"B|Syndicat":[1485,2886,288,107,70.6,79.0],"B|Sénateur":[0,2997,294,107,70.6,79.0],"B|Thunberg":[298,2997,318,107,70.6,79.0],"B|Vladimir":[620,2997,286,107,70.6,79.0],"B|d'alerte":[910,2997,254,107,70.6,79.0],"B|d'autres":[1168,2997,263,107,70.6,79.0],"B|européen":[1435,2997,380,107,70.6,79.0],"B|l'Élysée":[0,3108,250,107,70.6,79.0],"B|ministre":[254,3108,276,107,70.6,79.0],"B|national":[534,3108,270,107,70.6,79.0],"B|pouvoirs":[808,3108,285,107,70.6,79.0],"B|publique":[1097,3108,280,107,70.6,79.0],"B|suivante":[1381,3108,284,107,70.6,79.0],"B|Abolition":[1669,3108,310,107,70.6,79.0],"B|Apartheid":[0,3219,334,107,70.6,79.0],"B|Assemblée":[338,3219,350,107,70.6,79.0],"B|Bénévolat":[692,3219,328,107,70.6,79.0],"B|Centrisme":[1024,3219,334,107,70.6,79.0],"B|Churchill":[1362,3219,297,107,70.6,79.0],"B|Défenseur":[1663,3219,346,107,70.6,79.0],"B|Gaullisme":[0,3330,313,107,70.6,79.0],"B|Hégémonie":[317,3330,362,107,70.6,79.0],"B|Hémicycle":[683,3330,333,107,70.6,79.0],"B|Idéologie":[1020,3330,307,107,70.6,79.0],"B|Inflation":[1331,3330,297,107,70.6,79.0],"B|Joséphine":[1632,3330,344,107,70.6,79.0],"B|LIBREMENT":[0,3441,415,107,70.6,79.0],"B|Militance":[419,3441,317,107,70.6,79.0],"B|Mélenchon":[740,3441,360,107,70.6,79.0],"B|Nucléaire":[1104,3441,318,107,70.6,79.0],"B|Parlement":[1426,3441,336,107,70.6,79.0],"B|Populisme":[0,3552,328,107,70.6,79.0],"B|Président":[332,3552,326,107,70.6,79.0],"B|SAVAIS-TU":[662,3552,391,107,70.6,79.0],"B|Sénateurs":[1057,3552,327,107,70.6,79.0],"B|TÉLÉPHONE":[1388,3552,425,107,70.6,79.0],"B|d'Algérie":[0,3663,302,107,70.6,79.0],"B|d'Estaing":[306,3663,310,107,70.6,79.0],"B|française":[620,3663,319,107,70.6,79.0],"B|insoumise":[943,3663,322,107,70.6,79.0],"B|municipal":[1269,3663,315,107,70.6,79.0],"B|nationale":[1588,3663,385,107,70.6,79.0],"B|populaire":[0,3774,314,107,70.6,79.0],"B|septembre":[318,3774,353,107,70.6,79.0],"B|universel":[675,3774,310,107,70.6,79.0],"B|Élisabeth":[989,3774,312,107,70.6,79.0],"B|Abstention":[1305,3774,369,107,70.6,79.0],"B|Amendement":[0,3885,428,107,70.6,79.0],"B|Anarchisme":[432,3885,387,107,70.6,79.0],"B|Clemenceau":[823,3885,383,107,70.6,79.0],"B|Commission":[1210,3885,383,107,70.6,79.0],"B|Communisme":[1597,3885,412,107,70.6,79.0],"B|Croissance":[0,3996,361,107,70.6,79.0],"B|Diplomatie":[365,3996,357,107,70.6,79.0],"B|Démocratie":[726,3996,373,107,70.6,79.0],"B|Fraternité":[1103,3996,344,107,70.6,79.0],"B|Maastricht":[1451,3996,368,107,70.6,79.0],"B|Mitterrand":[0,4107,370,107,70.6,79.0],"B|POLITIQUE.":[374,4107,404,107,70.6,79.0],"B|Patriarcat":[782,4107,339,107,70.6,79.0],"B|Propagande":[1125,4107,389,107,70.6,79.0],"B|Reconquête":[1518,4107,377,107,70.6,79.0],"B|Référendum":[0,4218,396,107,70.6,79.0],"B|République":[400,4218,362,107,70.6,79.0],"B|Révolution":[766,4218,349,107,70.6,79.0],"B|Socialisme":[1119,4218,347,107,70.6,79.0],"B|Subvention":[1470,4218,370,107,70.6,79.0],"B|Séparation":[0,4329,360,107,70.6,79.0],"B|Terrorisme":[364,4329,373,107,70.6,79.0],"B|Transition":[741,4329,352,107,70.6,79.0],"B|Versailles":[1097,4329,335,107,70.6,79.0],"B|européenne":[1436,4329,386,107,70.6,79.0],"B|socialiste":[0,4440,324,107,70.6,79.0],"B|écologique":[328,4440,350,107,70.6,79.0],"B|Association":[682,4440,388,107,70.6,79.0],"B|Capitalisme":[1074,4440,386,107,70.6,79.0],"B|Dissolution":[1464,4440,371,107,70.6,79.0],"B|Déclaration":[0,4551,384,107,70.6,79.0],"B|Fédéralisme":[388,4551,401,107,70.6,79.0],"B|Libéralisme":[793,4551,386,107,70.6,79.0],"B|Procuration":[1183,4551,385,107,70.6,79.0],"B|Quinquennat":[1572,4551,420,107,70.6,79.0],"B|Spéculation":[0,4662,385,107,70.6,79.0],"B|Ségrégation":[389,4662,399,107,70.6,79.0],"B|l'esclavage":[792,4662,360,107,70.6,79.0],"B|Écologistes":[1156,4662,380,107,70.6,79.0],"B|Cohabitation":[1540,4662,425,107,70.6,79.0],"B|Constitution":[0,4773,410,107,70.6,79.0],"B|Géopolitique":[414,4773,422,107,70.6,79.0],"B|Intelligence":[840,4773,402,107,70.6,79.0],"B|Méritocratie":[1246,4773,426,107,70.6,79.0],"B|Nationalisme":[0,4884,436,107,70.6,79.0],"B|Polarisation":[440,4884,401,107,70.6,79.0],"B|Syndicalisme":[845,4884,429,107,70.6,79.0],"B|artificielle":[1278,4884,369,107,70.6,79.0],"B|d'expression":[0,4995,423,107,70.6,79.0],"B|Autoritarisme":[427,4995,460,107,70.6,79.0],"B|Désobéissance":[891,4995,488,107,70.6,79.0],"B|Manifestation":[1383,4995,478,107,70.6,79.0],"B|Rassemblement":[0,5106,509,107,70.6,79.0],"B|Totalitarisme":[513,5106,449,107,70.6,79.0],"B|Mondialisation":[966,5106,501,107,70.6,79.0],"B|constitutionnel":[1471,5106,509,107,70.6,79.0],"B|!":[1984,5106,19,80,70.6,51.7],"B|0":[0,5217,42,80,70.6,51.7],"B|1":[46,5217,13,80,70.6,51.7],"B|2":[63,5217,40,80,70.6,51.7],"B|3":[107,5217,42,80,70.6,51.7],"B|4":[153,5217,38,80,70.6,51.7],"B|5":[195,5217,40,80,70.6,51.7],"B|6":[239,5217,35,80,70.6,51.7],"B|7":[278,5217,35,80,70.6,51.7],"B|8":[317,5217,39,80,70.6,51.7],"B|9":[360,5217,33,80,70.6,51.7],"B|?":[397,5217,33,80,70.6,51.7],"B|s":[434,5217,35,80,70.6,51.7],"B|À":[473,5217,45,80,70.6,51.7],"N|Notion":[522,5217,154,55,50.4,34.9],"N|Événement":[680,5217,255,55,50.4,34.9],"N|Institution":[939,5217,245,55,50.4,34.9],"N|Personnalité":[1188,5217,291,55,50.4,34.9]}};
+document.documentElement.style.setProperty("--aw",PF.w);document.documentElement.style.setProperty("--ah",PF.h);
+const nm=t=>String(t).split(/\s+/).every(w=>PF.items["B|"+w])?pf(t):esc(t);
+function pf(t,cls){const isNum=/^\d+$/.test(String(t)),toks=isNum?[...String(t)]:String(t).split(/\s+/);return `<span class="pf ${isNum?"num":""} ${cls||""}" role="img" aria-label="${esc(t)}">${toks.map(w=>{const it=/^[!?À]$/.test(w)?null:PF.items["B|"+w]||PF.items["N|"+w];return it?`<i style="--x:${it[0]};--y:${it[1]};--w:${it[2]};--h:${it[3]};--f:${it[4]}"></i>`:`<b>${esc(w)}</b>`}).join("")}</span>`}
+const CAT={p:["Personnalité","var(--pink)"],i:["Institution","var(--sky)"],n:["Notion","var(--lav)"],e:["Événement",""]};
+const DECK=[
+["Simone Veil","p","Ministre de la Santé, elle fait voter en 1975 la loi qui dépénalise l'IVG. En 1979, elle devient la première présidente du Parlement européen élu au suffrage universel."],
+["Charles de Gaulle","p","Auteur de l'appel du 18 juin 1940, il fonde la Ve République en 1958."],
+["Jean Jaurès","p","Il fonde le journal L'Humanité en 1904 et est assassiné le 31 juillet 1914, à la veille de la Première Guerre mondiale."],
+["Olympe de Gouges","p","En 1791, elle écrit la Déclaration des droits de la femme et de la citoyenne."],
+["Robert Badinter","p","Garde des Sceaux, il porte l'abolition de la peine de mort, votée en 1981."],
+["Gisèle Halimi","p","Avocate, elle défend en 1972, au procès de Bobigny, une jeune fille poursuivie pour avortement."],
+["Louise Michel","p","Institutrice, elle est une figure de la Commune de Paris en 1871."],
+["Léon Blum","p","Chef du gouvernement du Front populaire en 1936 : congés payés et semaine de 40 heures."],
+["Georges Clemenceau","p","Surnommé « le Tigre », il dirige le gouvernement à la fin de la Première Guerre mondiale."],
+["François Mitterrand","p","Président de 1981 à 1995 : quatorze ans, le plus long mandat de la Ve République."],
+["Jacques Chirac","p","Président de 1995 à 2007. Sous son mandat, le référendum de 2000 réduit le mandat présidentiel à cinq ans."],
+["Valéry Giscard d'Estaing","p","Dès 1974, il abaisse l'âge de la majorité, et donc du droit de vote, de 21 à 18 ans."],
+["Emmanuel Macron","p","Élu en 2017 à 39 ans, il est le plus jeune président de l'histoire de la République française."],
+["Nicolas Sarkozy","p","Président de la République de 2007 à 2012."],
+["François Hollande","p","Président de 2012 à 2017, il est le premier de la Ve République à ne pas se représenter après un premier mandat."],
+["Élisabeth Borne","p","Première ministre de 2022 à 2024, elle est la deuxième femme à ce poste après Édith Cresson."],
+["François Bayrou","p","Fondateur du MoDem, il est nommé Premier ministre en décembre 2024."],
+["Jean-Luc Mélenchon","p","Candidat à la présidentielle en 2012, 2017 et 2022, il fonde La France insoumise en 2016."],
+["Marine Le Pen","p","Elle se qualifie pour le second tour de la présidentielle en 2017 et en 2022."],
+["Jordan Bardella","p","Il préside le Rassemblement national depuis 2022."],
+["Olivier Faure","p","Il est premier secrétaire du Parti socialiste depuis 2018."],
+["Yannick Jadot","p","Il est le candidat écologiste à la présidentielle de 2022."],
+["Joséphine Baker","p","Artiste et résistante, elle entre au Panthéon en 2021."],
+["Jean Moulin","p","Il unifie les mouvements de la Résistance. Ses cendres sont transférées au Panthéon en 1964."],
+["Victor Hugo","p","Opposant à Napoléon III, il passe près de vingt ans en exil, notamment à Guernesey."],
+["Angela Merkel","p","Chancelière d'Allemagne de 2005 à 2021."],
+["Nelson Mandela","p","Après 27 ans de prison, il devient en 1994 le premier président noir de l'Afrique du Sud."],
+["Barack Obama","p","44e président des États-Unis, il reçoit le prix Nobel de la paix en 2009."],
+["Joe Biden","p","46e président des États-Unis, de 2021 à 2025."],
+["Donald Trump","p","Élu président des États-Unis en 2016, puis de nouveau en 2024."],
+["Vladimir Poutine","p","Il dirige la Russie depuis 1999, comme président ou comme Premier ministre."],
+["Xi Jinping","p","Secrétaire général du Parti communiste chinois depuis 2012, il préside la Chine depuis 2013."],
+["Winston Churchill","p","Premier ministre britannique pendant la Seconde Guerre mondiale, il reçoit aussi le prix Nobel de littérature en 1953."],
+["Martin Luther King","p","Il prononce son discours « I have a dream » à Washington en 1963."],
+["Ursula von der Leyen","p","En 2019, elle devient la première femme à présider la Commission européenne."],
+["Greta Thunberg","p","En 2018, à 15 ans, elle lance une grève de l'école pour le climat devant le Parlement suédois."],
+["Marianne","p","Allégorie de la République, son buste trône dans les mairies."],
+["République","i","Régime où le chef de l'État n'est pas un monarque héréditaire. La France en est à sa Ve République."],
+["Président de la République","i","Élu pour cinq ans au suffrage universel direct, il ne peut pas faire plus de deux mandats de suite."],
+["Premier ministre","i","Nommé par le président de la République, il dirige l'action du gouvernement depuis Matignon."],
+["Parlement","i","En France, il réunit l'Assemblée nationale et le Sénat. Il vote les lois et contrôle le gouvernement."],
+["Assemblée nationale","i","577 députés, élus au suffrage universel direct, y siègent au Palais Bourbon."],
+["Sénat","i","348 sénateurs, élus au suffrage indirect, y siègent au Palais du Luxembourg."],
+["Député","i","Élu dans une circonscription, en principe pour cinq ans, il vote les lois à l'Assemblée nationale."],
+["Sénateur","i","Il est élu pour six ans par des grands électeurs, surtout des élus locaux."],
+["Maire","i","Il n'est pas élu directement par les habitants : c'est le conseil municipal qui l'élit."],
+["Conseil municipal","i","Élu tous les six ans, il règle par ses délibérations les affaires de la commune."],
+["Conseil constitutionnel","i","Ses 9 membres nommés vérifient que les lois respectent la Constitution. Les anciens présidents de la République en sont membres de droit."],
+["Palais de l'Élysée","i","Résidence et bureau du président de la République."],
+["Hôtel de Matignon","i","Résidence et bureau du Premier ministre."],
+["Conseil d'État","i","Il conseille le gouvernement sur ses projets de loi et juge les litiges avec l'administration."],
+["Cour des comptes","i","Elle contrôle la façon dont l'argent public est dépensé."],
+["Préfet","i","Représentant de l'État dans le département, la fonction est créée par Napoléon Bonaparte en 1800."],
+["Défenseur des droits","i","Autorité créée en 2011, que chacun peut saisir gratuitement en cas de discrimination ou de conflit avec un service public."],
+["Garde des Sceaux","i","C'est l'autre nom du ministre de la Justice."],
+["Union européenne","i","Elle réunit 27 pays depuis la sortie du Royaume-Uni en 2020."],
+["Parlement européen","i","Depuis 2024, il compte 720 eurodéputés, dont 81 élus en France."],
+["Commission européenne","i","Elle compte un commissaire par État membre, soit 27, et propose les lois européennes."],
+["ONU","i","Fondée en 1945, l'Organisation des Nations unies siège à New York et réunit 193 États membres."],
+["OTAN","i","Alliance militaire née en 1949. Son article 5 prévoit qu'une attaque contre un membre est une attaque contre tous."],
+["FMI","i","Le Fonds monétaire international, créé en 1944, prête aux pays en difficulté financière."],
+["UNESCO","i","Agence de l'ONU pour l'éducation, la science et la culture, dont le siège est à Paris. Elle tient la liste du patrimoine mondial."],
+["BRICS","i","Groupe de pays émergents formé autour du Brésil, de la Russie, de l'Inde, de la Chine et de l'Afrique du Sud, élargi depuis 2024."],
+["COP","i","Conférence annuelle de l'ONU sur le climat. La COP21 aboutit en 2015 à l'accord de Paris."],
+["ONG","i","Une organisation non gouvernementale est une association indépendante des États, comme Médecins sans frontières."],
+["Syndicat","i","Il défend les intérêts des salariés. En France, les syndicats sont autorisés depuis la loi de 1884."],
+["Association","i","Depuis la loi de 1901, toute personne peut créer une association à but non lucratif."],
+["La France insoumise","i","Mouvement politique fondé en 2016 par Jean-Luc Mélenchon."],
+["Parti socialiste","i","Fondé sous ce nom en 1969, il porte François Mitterrand puis François Hollande à l'Élysée."],
+["Les Écologistes","i","Fondé en 2010 sous le nom d'Europe Écologie Les Verts, le parti s'appelle Les Écologistes depuis 2023."],
+["Rassemblement national","i","C'est depuis 2018 le nouveau nom du Front national, fondé en 1972."],
+["Reconquête","i","Parti politique fondé en 2021 par Éric Zemmour."],
+["Politico Nomade","i","L'association qui a créé ce jeu, pour parler de politique autrement !"],
+["49.3","n","Cet article de la Constitution permet au gouvernement de faire adopter un texte sans vote, sauf si une motion de censure est votée."],
+["Motion de censure","n","Votée par la majorité absolue des députés, elle renverse le gouvernement. Sous la Ve République, seules deux ont abouti : en 1962 et en 2024."],
+["Dissolution","n","Le président de la République peut dissoudre l'Assemblée nationale et provoquer de nouvelles législatives, comme en juin 2024."],
+["Cohabitation","n","Un président et un Premier ministre de camps opposés : c'est arrivé trois fois, en 1986, 1993 et 1997."],
+["Quinquennat","n","Mandat de cinq ans. Il s'applique à l'élection présidentielle depuis 2002."],
+["Mandat","n","Fonction confiée par les électeurs pour une durée limitée."],
+["Amendement","n","Modification proposée à un texte de loi pendant son examen au Parlement."],
+["Référendum","n","Les citoyens votent directement sur un texte. Le dernier référendum national date de 2005, sur le traité constitutionnel européen."],
+["Vote","n","En France, voter n'est pas obligatoire, contrairement à la Belgique."],
+["Vote blanc","n","Depuis 2014, il est compté à part, mais il n'entre toujours pas dans les suffrages exprimés."],
+["Procuration","n","On confie son vote à une autre personne. Depuis 2022, celle-ci peut être inscrite dans une autre commune."],
+["Isoloir","n","Il est obligatoire depuis 1913 pour garantir le secret du vote."],
+["Abstention","n","Ne pas aller voter. Au premier tour des législatives de 2022, plus d'un électeur sur deux s'est abstenu."],
+["Suffrage universel","n","Il devient masculin en 1848. Les femmes obtiennent le droit de vote en 1944 et votent pour la première fois en 1945."],
+["Constitution","n","Celle de la Ve République est adoptée le 4 octobre 1958."],
+["Séparation des pouvoirs","n","Principe théorisé par Montesquieu : les pouvoirs législatif, exécutif et judiciaire doivent être séparés."],
+["Contrat social","n","Idée développée par Rousseau en 1762 : la société repose sur un accord entre les citoyens."],
+["Hémicycle","n","Salle en demi-cercle où siègent les députés ou les sénateurs."],
+["Primaire","n","Élection organisée par un parti ou un camp politique pour désigner son candidat."],
+["Lobby","n","Groupe qui défend des intérêts auprès des décideurs. En France, les lobbyistes doivent s'inscrire dans un répertoire public depuis 2017."],
+["Panthéon","n","Sur son fronton : « Aux grands hommes la patrie reconnaissante »."],
+["Déclaration des droits de l'homme","n","Adoptée le 26 août 1789, elle a toujours valeur constitutionnelle aujourd'hui."],
+["Laïcité","n","La loi de 1905 sépare les Églises et l'État."],
+["Liberté d'expression","n","Elle est protégée par l'article 11 de la Déclaration des droits de l'homme de 1789, dans les limites fixées par la loi."],
+["Égalité","n","C'est le deuxième mot de la devise républicaine « Liberté, Égalité, Fraternité »."],
+["Fraternité","n","Troisième mot de la devise. En 2018, le Conseil constitutionnel en fait un principe à valeur constitutionnelle."],
+["Parité","n","L'égal accès des femmes et des hommes aux mandats entre dans la Constitution en 1999, puis dans une loi en 2000."],
+["Démocratie","n","Du grec dêmos (peuple) et kratos (pouvoir) : le pouvoir du peuple."],
+["Autoritarisme","n","Régime où le pouvoir est concentré et les libertés limitées, sans vrais contre-pouvoirs."],
+["Totalitarisme","n","Régime qui veut contrôler toute la société, jusqu'à la vie privée, autour d'un parti unique."],
+["Fascisme","n","Régime autoritaire et nationaliste fondé par Mussolini en Italie dans les années 1920."],
+["Populisme","n","Discours qui oppose un « peuple » présenté comme uni à des « élites » jugées coupables."],
+["Nationalisme","n","Doctrine qui place la nation et ses intérêts au-dessus de tout."],
+["Fédéralisme","n","Organisation où des États fédérés partagent le pouvoir avec un État central, comme aux États-Unis ou en Allemagne."],
+["Idéologie","n","Ensemble d'idées et de valeurs qui guide une vision de la société."],
+["Capitalisme","n","Système économique fondé sur la propriété privée des moyens de production et la recherche du profit."],
+["Libéralisme","n","Courant qui défend les libertés individuelles et limite le rôle de l'État, en politique comme en économie."],
+["Socialisme","n","Courant qui veut réduire les inégalités par une intervention collective dans l'économie."],
+["Communisme","n","Idéologie qui vise une société sans classes, avec la propriété collective des moyens de production."],
+["Marxisme","n","Courant de pensée issu de Karl Marx, qui analyse l'histoire comme une lutte des classes."],
+["Gaullisme","n","Courant politique inspiré du général de Gaulle : indépendance nationale et État fort."],
+["Anarchisme","n","Courant qui rejette toute autorité imposée, en particulier celle de l'État."],
+["Centrisme","n","Position politique qui cherche à rassembler au-delà du clivage gauche-droite."],
+["Classe sociale","n","Groupe de personnes qui occupent une position proche dans la société. C'est une notion centrale chez Marx."],
+["Méritocratie","n","Idée selon laquelle la place de chacun dans la société devrait dépendre de son mérite."],
+["Patriarcat","n","Organisation sociale où le pouvoir est principalement détenu par les hommes."],
+["Taxe rose","n","Surcoût des produits destinés aux femmes par rapport à leurs équivalents pour hommes."],
+["Polarisation","n","Les opinions s'éloignent de plus en plus vers deux camps opposés."],
+["Cancel culture","n","Dénoncer publiquement une personne et appeler à la boycotter pour des propos ou des actes jugés condamnables. Le terme fait lui-même débat."],
+["Wokisme","n","Terme souvent employé de façon critique pour désigner une forte attention aux discriminations. Son sens fait débat."],
+["Opinion publique","n","Ce que pense une population à un moment donné, souvent mesuré par des sondages."],
+["Médias","n","Presse, radio, télévision, sites : on les surnomme parfois le « quatrième pouvoir »."],
+["Fake news","n","Fausse information diffusée comme vraie. Depuis 2018, une loi permet d'en faire cesser la diffusion en période électorale."],
+["Propagande","n","Diffusion organisée de messages pour influencer l'opinion."],
+["Censure","n","Contrôle ou interdiction d'une expression par une autorité."],
+["Lanceur d'alerte","n","Personne qui révèle des faits graves dans l'intérêt général. Une loi la protège en France depuis 2016."],
+["Manifestation","n","Rassemblement dans l'espace public pour défendre une cause. En France, elle doit être déclarée à l'avance."],
+["Grève","n","Arrêt collectif du travail pour défendre des revendications. Le droit de grève est reconnu en France depuis 1864."],
+["Pétition","n","Texte signé par de nombreux citoyens pour interpeller les pouvoirs publics."],
+["Boycott","n","Refuser collectivement d'acheter, de participer ou de commercer pour faire pression."],
+["Désobéissance civile","n","Enfreindre une loi publiquement et sans violence pour dénoncer une injustice, comme Rosa Parks en 1955."],
+["Militance","n","Engagement actif au service d'une cause, d'un parti ou d'un syndicat."],
+["Bénévolat","n","Donner de son temps gratuitement, souvent dans une association."],
+["Syndicalisme","n","Mouvement qui organise les travailleurs pour défendre leurs droits ensemble."],
+["Coup d'État","n","Prise du pouvoir par la force, en dehors des règles légales."],
+["Amnistie","n","Loi qui efface certaines infractions passées."],
+["Peine de mort","n","Abolie en France en 1981, elle est interdite par la Constitution depuis 2007."],
+["Prison","n","En France, plus de 80 000 personnes sont détenues, soit plus que le nombre de places disponibles."],
+["Terrorisme","n","Usage de la violence contre des civils pour semer la peur et atteindre un but politique."],
+["Ségrégation","n","Séparation imposée de groupes de personnes, comme celle qui visait les Noirs dans le sud des États-Unis jusqu'aux années 1960."],
+["Minorité","n","Groupe moins nombreux ou moins représenté dans une société."],
+["Banlieue","n","Communes autour d'une grande ville. Le mot désigne souvent les quartiers populaires."],
+["PMA","n","Depuis 2021, la procréation médicalement assistée est ouverte en France aux couples de femmes et aux femmes seules."],
+["Intelligence artificielle","n","En 2024, l'Union européenne adopte le premier grand texte de loi qui encadre l'IA."],
+["Diplomatie","n","Art de mener les relations entre États par la négociation. Les ambassadeurs en sont les acteurs."],
+["Alliance","n","Accord entre États qui s'engagent à se soutenir, souvent militairement, comme dans l'OTAN."],
+["Géopolitique","n","Étude des rivalités de pouvoir entre États sur des territoires."],
+["Soft power","n","Influencer les autres pays par l'attrait de sa culture et de ses valeurs, sans la force."],
+["Hard power","n","Peser sur les autres pays par la force militaire ou la pression économique."],
+["Hégémonie","n","Domination d'un État ou d'un groupe sur les autres."],
+["Mondialisation","n","Intensification des échanges de biens, de personnes et d'idées à l'échelle de la planète."],
+["Inflation","n","Hausse générale et durable des prix : avec la même somme, on achète moins."],
+["PIB","n","Le produit intérieur brut mesure la richesse produite dans un pays en un an."],
+["Croissance","n","Augmentation du PIB d'une année sur l'autre."],
+["Dette publique","n","Ce que doivent l'État, les collectivités et la Sécurité sociale. En France, elle dépasse 110 % du PIB."],
+["Impôt","n","Prélèvement obligatoire qui finance les services publics. Le consentement à l'impôt figure dans la Déclaration de 1789."],
+["TVA","n","La taxe sur la valeur ajoutée est inventée en France en 1954 par Maurice Lauré. C'est la première recette de l'État."],
+["ISF","n","L'impôt de solidarité sur la fortune est remplacé en 2018 par l'impôt sur la fortune immobilière."],
+["Évasion fiscale","n","Faire échapper de l'argent à l'impôt, souvent en le plaçant à l'étranger."],
+["Spéculation","n","Acheter un bien en espérant le revendre plus cher, pour profiter des variations de prix."],
+["Pouvoir d'achat","n","Quantité de biens et de services qu'on peut acheter avec son revenu."],
+["Subvention","n","Aide financière versée par l'État ou une collectivité à une association, une entreprise ou un projet."],
+["Retraite","n","Le système français repose surtout sur la répartition : les cotisations des actifs financent les pensions des retraités."],
+["Chômage","n","Situation d'une personne sans emploi qui en cherche activement un."],
+["CDI","n","Le contrat à durée indéterminée est la forme normale du contrat de travail en France."],
+["CDD","n","Contrat à durée déterminée, limité dans le temps et autorisé seulement dans certains cas."],
+["Erasmus","n","Programme européen d'échanges d'étudiants lancé en 1987."],
+["Transition écologique","n","Passage à une société qui consomme moins de ressources et émet moins de gaz à effet de serre."],
+["Nucléaire","n","Environ deux tiers de l'électricité française viennent des centrales nucléaires."],
+["Révolution française","e","Elle commence en 1789 et met fin à la monarchie absolue."],
+["Prise de la Bastille","e","Le 14 juillet 1789. C'est l'un des deux événements que célèbre la fête nationale."],
+["Abolition de l'esclavage","e","Elle est décrétée en 1848 sous l'impulsion de Victor Schœlcher."],
+["Commune de Paris","e","Insurrection parisienne de mars à mai 1871."],
+["Traité de Versailles","e","Signé en 1919, il met fin à la Première Guerre mondiale avec l'Allemagne."],
+["Front populaire","e","Victoire de la gauche unie aux élections de 1936."],
+["Appel du 18 juin","e","Le 18 juin 1940, le général de Gaulle appelle les Français à poursuivre le combat, depuis la BBC à Londres."],
+["Guerre froide","e","Rivalité entre les États-Unis et l'URSS de 1947 à 1991, sans affrontement direct entre eux."],
+["Guerre d'Algérie","e","De 1954 à 1962, elle aboutit à l'indépendance de l'Algérie."],
+["Apartheid","e","Régime de ségrégation raciale en Afrique du Sud, de 1948 au début des années 1990."],
+["Mai 68","e","Grèves et manifestations étudiantes et ouvrières au printemps 1968."],
+["Chute du mur de Berlin","e","Le 9 novembre 1989. Elle annonce la réunification de l'Allemagne."],
+["Traité de Maastricht","e","Signé en 1992, il crée l'Union européenne. En France, il est approuvé par référendum avec environ 51 % de oui."],
+["Passage à l'euro","e","Les pièces et les billets en euros arrivent dans les poches le 1er janvier 2002."],
+["11 septembre","e","Le 11 septembre 2001, des attentats frappent New York et Washington et font près de 3 000 morts."],
+["Mariage pour tous","e","La loi de 2013 ouvre le mariage aux couples de même sexe."],
+["Brexit","e","Décidé par référendum en 2016, le Royaume-Uni quitte l'Union européenne le 31 janvier 2020."],
+["Pride","e","La marche des fiertés LGBT+ est héritière des émeutes de Stonewall, à New York, en 1969."],
+["Black Lives Matter","e","Mouvement né en 2013 aux États-Unis contre les violences policières visant les Noirs."],
+["MeToo","e","Mouvement de libération de la parole sur les violences sexuelles, devenu viral en 2017."],
+["Gilets jaunes","e","Mouvement de contestation né en novembre 2018, d'abord contre la hausse des taxes sur les carburants."]
+];
+const ROUNDS=[
+["Manche 1","Parlez librement","Faites deviner avec autant de mots que vous voulez, sans dire le mot de la carte ni un mot de la même famille. On ne passe pas.","var(--sky)",false],
+["Manche 2","Un seul mot","Les mêmes cartes reviennent. Un seul mot pour les faire deviner, et une seule proposition par carte. Vous pouvez passer.","var(--lav)",true],
+["Manche 3","Mimez !","Toujours les mêmes cartes, mais en silence : gestes et mimes uniquement. Vous pouvez passer.","var(--pink)",true]
+];
+const COLORS=["#FFDAE5","#E0F5FF","#E3DEFF","#FFF4D8"];
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
+let S,actx=null,lastSec=null;
+const fresh=()=>({view:"home",teams:["Les Députés","Les Sénateurs"],size:30,secs:45,deck:[],round:0,pile:[],turn:0,scores:[],end:0,cur:null,turnFound:0,passed:[]});
+let saved={};try{saved=JSON.parse(localStorage.getItem("chrono-pono-reglages")||"{}")}catch(e){}
+
+function beep(f,d){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function top(right){const inGame=S&&!["home","setup","rules"].includes(S.view);return `<div class="top"><span class="logo" role="img" aria-label="Chrono PoNo">${pf("Chrono")}<span class="red">${pf("PoNo")}</span></span>${inGame?`<span class="tr"><span class="muted">${right||""}</span><button id="restart" class="rs">↺ Recommencer</button></span>`:`<span class="muted">${right||""}</span>`}</div>`}
+/* Recommencer : deux appuis (le premier demande confirmation), puis retour aux réglages avec un nouveau tirage. */
+document.addEventListener("click",e=>{const b=e.target.closest("#restart");if(!b)return;
+ if(b.dataset.sure){const t=S.teams,sz=S.size,sc=S.secs;S=fresh();Object.assign(S,{teams:t,size:sz,secs:sc,view:"setup"});render();scrollTo(0,0);return}
+ b.dataset.sure=1;b.textContent="Sûr ? Tout remettre à 0";b.classList.add("sure");setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="↺ Recommencer";b.classList.remove("sure")}},3500)});
+function cardHTML(c,cls,foot){return `<div class="card ${cls||""}"><span class="hd">${pf("CHRONO PONO")}</span><span class="rib r1 ${c[0].length>13?"long":""}">${pf(c[0],"c")}</span><span class="hd2" aria-hidden="true">${pf("CHRONO PONO")}</span></div>`}
+const badge=(small)=>{const R=ROUNDS[S.round];return `<div class="rb" style="--rc:${R[3]}"><span class="n">${pf(S.round+1)}</span><span class="t"><span style="display:flex;align-items:baseline;gap:.4em">${pf("MANCHE")}<em class="of">sur 3</em></span><span class="red">${pf(R[1].toUpperCase())}</span>${small?`<small>${small}</small>`:""}</span></div>`};
+const backHTML=(st)=>`<div class="back" style="${st||""}" aria-hidden="true"></div>`;
+const chip=k=>`<span class="chip" style="background:${CAT[k][1]||"var(--white)"}">${pf(CAT[k][0])}</span>`;
+const secsLeft=()=>Math.max(0,Math.ceil((S.end-Date.now())/1000));
+
+/* Le chrono tourne tout seul, sans dépendre des clics : il compare l'heure de fin à l'heure actuelle. */
+function tick(){
+ if(!S||S.view!=="play")return;
+ const left=secsLeft(),b=document.getElementById("bar"),s=document.getElementById("sec"),k=document.getElementById("clock");
+ if(b)b.style.width=Math.max(0,(S.end-Date.now())/(S.secs*1000)*100)+"%";
+ if(s&&s.dataset.v!=left){s.dataset.v=left;s.innerHTML=pf(left)}
+ if(k)k.classList.toggle("hurry",left<=5);
+ if(left!==lastSec){lastSec=left;if(left<=5&&left>0)beep(440,.06)}
+ if(left<=0){beep(220,.4);S.pile.push(S.cur);S.cur=null;S.view="timeup";render()}
+}
+setInterval(tick,200);
+
+function render(){
+ const v=S.view;
+ if(v==="home"){
+  const show=[DECK.find(c=>c[0]==="Simone Veil"),DECK.find(c=>c[0]==="Soft power"),DECK.find(c=>c[0]==="Assemblée nationale"),DECK.find(c=>c[0]==="Mai 68")];
+  app.innerHTML=top(`<img class="toplogo" src="logo-pono.png" alt="Logo PoNo">`)+`<div class="grow"><div class="fan" aria-hidden="true">${show.map((c,i)=>{const st=`transform:translate(calc(-50% + ${(i-1.5)*9}%),calc(-50% + ${(i-1.5)*5}%)) rotate(${(i-1.5)*7}deg)`;return i<3?backHTML(st):cardHTML(c).replace('class="card ','style="'+st+'" class="card ')}).join("")}</div>
+  <div class="hero"><h1>${pf("FAITES DEVINER")} <span class="red">${pf("LA POLITIQUE.")}</span></h1><p><span class="hl">${DECK.length} cartes : personnalités, institutions, notions et grands événements. Trois manches, un seul téléphone qui passe de main en main.</span></p></div>
+  <button class="go" id="start">${pf("Nouvelle partie")}</button><button class="rulesbtn" id="rules">${pf("Règles du jeu")}</button></div>`;
+  document.getElementById("start").onclick=()=>{S.view="setup";render()};
+  document.getElementById("rules").onclick=()=>{S.rtab=S.rtab||0;S.view="rules";render();window.scrollTo(0,0)};
+ }
+ else if(v==="rules"){
+  const t=S.rtab||0,R=t?ROUNDS[t-1]:null;
+  const tabs=`<div class="tabs" role="tablist">${["Général",...ROUNDS.map((x,i)=>i)].map((x,i)=>`<button role="tab" aria-label="${i?"Manche "+i:"Général"}" data-tab="${i}" aria-selected="${t===i}" style="${i?`--tc:${ROUNDS[i-1][3]}`:""}">${i?`${pf("MANCHE")}<span class="num">${pf(i)}</span>`:pf("Général","gen")}</button>`).join("")}</div>`;
+  const bk=(title,items,no)=>`<div class="bk ${no?"no":""}"><b>${title}</b><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  const body=[
+   `<div class="rp"><h3>${pf("Chrono")}<span class="red">${pf("PoNo")}</span></h3>
+    <p>Un jeu d'équipe pour faire deviner des personnalités, des institutions, des notions et des grands événements politiques. Un seul téléphone passe de main en main.</p>
+    ${bk("Avant de jouer",["Formez <b>2 à 4 équipes</b> et donnez-leur un nom.","Choisissez le <b>nombre de cartes</b> (20 à 50) et le <b>temps par tour</b> (30, 45 ou 60 secondes).","Les mêmes cartes servent pendant les <b>3 manches</b>."])}
+    ${bk("Un tour",["L'équipe qui a le téléphone choisit <b>une personne qui fait deviner</b>. Les autres membres de l'équipe cherchent.","Lancez le chrono : faites deviner le plus de cartes possible avant la fin.","Carte devinée : appuyez sur <b>Trouvé !</b> et une nouvelle carte arrive.","Quand le temps est écoulé, la carte en cours retourne dans la pioche et on <b>passe le téléphone</b> à l'équipe suivante.","Changez de personne qui fait deviner à chaque tour."])}
+    ${bk("Toujours interdit",["Dire le mot de la carte, ou un mot de la même famille.","Épeler, traduire ou montrer la carte."],true)}
+    ${bk("Fin de manche et victoire",["Une manche se termine quand <b>toutes les cartes</b> ont été trouvées. On passe à la manche suivante, avec les mêmes cartes.","Chaque carte trouvée rapporte <b>1 point</b> à l'équipe.","Après la manche 3, l'équipe qui a trouvé <b>le plus de cartes au total</b> gagne. L'écran de fin montre aussi qui a gagné chaque manche.","À la fin, chaque carte est expliquée en une phrase : de quoi apprendre en jouant."])}
+   </div>`,
+   `<div class="rp" style="--rc:${ROUNDS[0][3]}"><h3><span class="hn">${pf(1)}</span>${pf("MANCHE")} <span class="red rn">${pf("PARLEZ LIBREMENT")}</span></h3>
+    <p>On découvre les cartes : écoutez bien, elles reviendront aux manches 2 et 3.</p>
+    ${bk("Permis",["Parler autant que vous voulez : phrases, définitions, exemples, dates, indices.","Votre équipe peut proposer autant de réponses qu'elle veut."])}
+    ${bk("Interdit",["Dire le mot de la carte ou un mot de la même famille.","Passer une carte : il faut la faire deviner."],true)}
+   </div>`,
+   `<div class="rp" style="--rc:${ROUNDS[1][3]}"><h3><span class="hn">${pf(2)}</span>${pf("MANCHE")} <span class="red rn">${pf("UN SEUL MOT")}</span></h3>
+    <p>Les mêmes cartes reviennent. Appuyez-vous sur ce que tout le monde a entendu à la manche 1.</p>
+    ${bk("Permis",["<b>Un seul mot</b> pour faire deviner chaque carte.","Passer une carte : elle revient plus tard dans la manche, avec l'étiquette « déjà passée »."])}
+    ${bk("Interdit",["Dire plus d'un mot, ou ajouter des gestes et des bruits.","Proposer plusieurs réponses : <b>une seule proposition</b> par carte. Si elle est fausse, passez la carte."],true)}
+   </div>`,
+   `<div class="rp" style="--rc:${ROUNDS[2][3]}"><h3><span class="hn">${pf(3)}</span>${pf("MANCHE")} <span class="red rn">${pf("MIMEZ !")}</span></h3>
+    <p>Toujours les mêmes cartes, mais en silence.</p>
+    ${bk("Permis",["<b>Gestes et mimes</b> uniquement.","Passer une carte : elle revient plus tard dans la manche."])}
+    ${bk("Interdit",["Parler, chuchoter ou faire des bruits.","Montrer un objet ou écrire quelque chose."],true)}
+   </div>`][t];
+  app.innerHTML=top(`<button id="back" style="min-height:40px;padding:6px 16px">${pf("Retour")}</button>`)+`<div class="grow" style="justify-content:flex-start">
+  <h2 style="font-size:clamp(30px,8vw,40px)">${pf("RÈGLES DU JEU")}</h2>${tabs}${body}
+  <button class="go" id="go">${pf("Nouvelle partie")}</button></div>`;
+  document.getElementById("back").onclick=()=>{S.view="home";render()};
+  document.getElementById("go").onclick=()=>{S.view="setup";render()};
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.rtab=+b.dataset.tab;render();window.scrollTo(0,0)});
+ }
+ else if(v==="setup"){
+  app.innerHTML=top(`<button id="back" style="min-height:40px;padding:6px 16px">${pf("Retour")}</button>`)+`<div class="grow">
+  <h2 style="font-size:clamp(30px,8vw,40px)">${pf("RÉGLAGES DE LA PARTIE")}</h2>
+  <div><label>${pf("Équipes")}</label><div class="teams">${S.teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${COLORS[i]}"></span><input type="text" id="team-${i}" value="${esc(t)}" aria-label="Nom de l'équipe ${i+1}" maxlength="24">${S.teams.length>2?`<button data-rm="${i}" aria-label="Retirer l'équipe">−</button>`:""}</div>`).join("")}</div>
+  ${S.teams.length<4?`<button id="add" style="margin-top:10px;width:100%">${pf("Ajouter une équipe")}</button>`:""}</div>
+  <div><label id="l-size">${pf("Nombre de cartes")}</label><div class="seg" role="group" aria-labelledby="l-size">${[20,30,40,50].map(n=>`<button data-size="${n}" aria-pressed="${S.size===n}">${pf(n)}</button>`).join("")}</div></div>
+  <div><label id="l-secs">${pf("Temps par tour")}</label><div class="seg" role="group" aria-labelledby="l-secs">${[30,45,60].map(n=>`<button data-secs="${n}" aria-pressed="${S.secs===n}">${pf(n)} ${pf("s")}</button>`).join("")}</div></div>
+  <button class="go" id="go">${pf("Tirer les cartes")}</button></div>`;
+  const keep=()=>{S.teams=S.teams.map((t,i)=>document.getElementById("team-"+i).value.trim()||`Équipe ${i+1}`)};
+  document.getElementById("back").onclick=()=>{S.view="home";render()};
+  const add=document.getElementById("add");if(add)add.onclick=()=>{keep();S.teams.push(`Équipe ${S.teams.length+1}`);render()};
+  app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{keep();S.teams.splice(+b.dataset.rm,1);render()});
+  app.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{keep();S.size=+b.dataset.size;render()});
+  app.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{keep();S.secs=+b.dataset.secs;render()});
+  document.getElementById("go").onclick=()=>{keep();
+   try{localStorage.setItem("chrono-pono-reglages",JSON.stringify({teams:S.teams,size:S.size,secs:S.secs}))}catch(e){}
+   S.deck=pickDeck(S.size,S.teams);S.round=0;S.turn=0;S.scores=S.teams.map(()=>[0,0,0]);startRound()};
+ }
+ else if(v==="round"){
+  const R=ROUNDS[S.round];
+  app.innerHTML=top(plural(S.deck.length,"carte"))+`<div class="grow"><div class="round flash" style="background:${R[3]}"><p style="font-size:22px">${pf("MANCHE "+(S.round+1)+" SUR 3")}</p><h2>${pf(R[1].toUpperCase())}</h2><p>${R[2]}</p>${S.round?`<p class="same">Ce sont les ${S.deck.length} mêmes cartes qu'à la manche ${S.round===1?"1":"1 et 2"} : c'est normal, c'est le principe du jeu.</p>`:""}<div class="steps">${ROUNDS.map((x,i)=>`<span class="${i<=S.round?"on":""}"></span>`).join("")}</div></div>
+  ${S.round?scoreHTML():""}<button class="go" id="ok">${pf("C'est parti")}</button></div>`;
+  document.getElementById("ok").onclick=()=>{S.view="pass";render()};
+ }
+ else if(v==="pass"){
+  const t=S.turn;
+  app.innerHTML=top(plural(S.pile.length,"carte")+" à trouver")+`<div class="grow">${badge()}<div class="who" style="--wc:${COLORS[t]}"><p style="margin:0;font-size:20px">${pf("PASSEZ LE TÉLÉPHONE")}</p><div class="pass">${nm(S.teams[t])}</div></div>
+  <p style="margin:0">Une personne de l'équipe fait deviner, les autres cherchent. Vous avez <b>${S.secs} secondes</b>.${ROUNDS[S.round][4]?" Vous pouvez passer une carte : elle reviendra plus tard dans la manche.":" Pas de carte passée dans cette manche."}</p><button class="go" id="ok">${pf("Je suis prêt·e, lancer le chrono")}</button></div>`;
+  document.getElementById("ok").onclick=()=>{S.end=Date.now()+S.secs*1000;lastSec=null;S.turnFound=0;S.cur=S.pile.shift();S.view="play";beep(660,.12);render()};
+ }
+ else if(v==="play"){
+  const can=ROUNDS[S.round][4],left=secsLeft();
+  app.innerHTML=top("")+`<div class="grow">${badge()}<div class="tm" style="--wc:${COLORS[S.turn]}"><span class="nm">${nm(S.teams[S.turn])}</span><span class="ct"><b>${pf(S.turnFound)}</b>${S.turnFound>1?"trouvées":"trouvée"}</span></div><div class="clock ${left<=5?"hurry":""}" id="clock"><div class="bar"><i id="bar" style="width:${(S.end-Date.now())/(S.secs*1000)*100}%"></i></div><b id="sec" data-v="${left}">${pf(left)}</b></div>
+  ${cardHTML(DECK[S.cur],"play flash").replace('<span class="hd">',S.passed.includes(S.cur)?'<span class="again">déjà passée</span><span class="hd">':'<span class="hd">')}<p class="muted" style="margin:0;text-align:center">${plural(S.pile.length,"carte")} encore dans la pioche</p>
+  <div class="big"><button id="skip" ${can&&S.pile.length?"":"disabled"}>${pf("Passer")}</button><button class="go" id="hit">${pf("Trouvé !")}</button></div></div>`;
+  document.getElementById("hit").onclick=()=>{S.scores[S.turn][S.round]++;S.turnFound++;beep(880,.08);
+   if(!S.pile.length){S.cur=null;endRound();return}S.cur=S.pile.shift();render()};
+  document.getElementById("skip").onclick=()=>{if(!S.passed.includes(S.cur))S.passed.push(S.cur);S.pile.push(S.cur);S.cur=S.pile.shift();render()};
+ }
+ else if(v==="timeup"){
+  app.innerHTML=top("")+`<div class="grow">${badge()}<h2 style="font-size:clamp(40px,11vw,54px)">${pf("TEMPS")} <span class="red">${pf("ÉCOULÉ !")}</span></h2><p><b>${esc(S.teams[S.turn])}</b> a trouvé <b>${plural(S.turnFound,"carte")}</b> pendant ce tour. Il en reste ${S.pile.length} dans cette manche.</p>${scoreHTML()}<button class="go" id="ok">${pf("Équipe suivante")}</button></div>`;
+  document.getElementById("ok").onclick=()=>{S.turn=(S.turn+1)%S.teams.length;S.view="pass";render()};
+ }
+ else if(v==="end"){
+  const tot=S.scores.map(s=>s[0]+s[1]+s[2]),max=Math.max(...tot),w=S.teams.filter((t,i)=>tot[i]===max);
+  app.innerHTML=top("Fin de partie")+`<div class="grow"><h2 style="font-size:clamp(36px,10vw,52px)">${w.length>1?pf("ÉGALITÉ !"):nm(w[0])+` <span class="red">${pf("GAGNE !")}</span>`}</h2>${recapHTML()}
+  <div class="row"><button class="go" id="again">${pf("Rejouer avec d'autres cartes")}</button><button id="home">${pf("Accueil")}</button></div>
+  <h3 style="font-size:30px;margin-top:10px">${pf("LE SAVAIS-TU ?")}</h3><p class="muted" style="margin:0">Les cartes de cette partie, avec un petit rappel sur chacune.</p>
+  <ul class="facts">${S.deck.map(i=>`<li style="border-left-color:${CAT[DECK[i][1]][1]||"var(--red)"}">${pf(DECK[i][0])} ${chip(DECK[i][1])}<br>${esc(DECK[i][2])}</li>`).join("")}</ul></div>`;
+  document.getElementById("again").onclick=()=>{S.view="setup";render()};
+  document.getElementById("home").onclick=()=>{const t=S.teams,sz=S.size,sc=S.secs;S=fresh();Object.assign(S,{teams:t,size:sz,secs:sc});render()};
+  scrollTo(0,0);
+ }
+}
+/* Bilan de fin : cartes trouvées par manche, manches gagnées, total. */
+function recapHTML(){
+ const n=S.teams.length,tot=S.scores.map(s=>s[0]+s[1]+s[2]),max=Math.max(...tot);
+ const best=[0,1,2].map(r=>Math.max(...S.scores.map(s=>s[r]))),
+  won=S.scores.map(s=>[0,1,2].filter(r=>s[r]===best[r]&&best[r]>0&&S.scores.filter(x=>x[r]===best[r]).length===1).length);
+ const order=S.teams.map((t,i)=>i).sort((x,y)=>tot[y]-tot[x]);
+ return `<div class="recap">${order.map(i=>`<div class="rc ${tot[i]===max?"win":""}" style="--wc:${COLORS[i]}">
+  <div class="rh"><span class="nm">${nm(S.teams[i])}</span><span class="rt"><b>${pf(tot[i])}</b>carte${tot[i]>1?"s":""}</span></div>
+  <div class="rm">${[0,1,2].map(r=>{const v=S.scores[i][r],w=v===best[r]&&v>0&&S.scores.filter(x=>x[r]===v).length===1;return `<div class="${w?"w":""}" style="--rc:${ROUNDS[r][3]}"><small>Manche ${r+1}</small><b>${pf(v)}</b><small>${w?"★ gagnée":"&nbsp;"}</small></div>`}).join("")}</div>
+  <p class="rw">${won[i]} manche${won[i]>1?"s":""} gagnée${won[i]>1?"s":""} sur 3</p></div>`).join("")}</div>
+ <p class="muted" style="margin:0;font-size:14px">Une manche est gagnée par l'équipe qui y a trouvé le plus de cartes (personne en cas d'égalité).</p>`;
+}
+function scoreHTML(final){
+ const tot=S.scores.map(s=>s[0]+s[1]+s[2]),max=Math.max(...tot);
+ return `<div class="score">${S.teams.map((t,i)=>`<div class="${final&&tot[i]===max?"win":""}"><span class="dot" style="background:${COLORS[i]}"></span><span>${nm(t)}${final?`<br><small class="muted" style="font-family:'Short Stack',sans-serif;font-weight:400">${S.scores[i].map((n,r)=>`M${r+1} : ${n}`).join(" · ")}</small>`:""}</span><em>${pf(tot[i])}</em></div>`).join("")}</div>`;
+}
+/* Tirage : d'abord les cartes jamais jouées sur cet appareil ; le paquet repart de zéro une fois tout joué. */
+/* Racines des mots : « Vote » et « Vote blanc », « Censure » et « Motion de censure » ne tombent pas dans la même partie. */
+const roots=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!["pour","avec","dans"].includes(w)).map(w=>w.slice(0,5));
+function pickDeck(n,teams){let seen=[];try{seen=JSON.parse(localStorage.getItem("chrono-pono-vues")||"[]")}catch(e){}
+ const used=new Set((teams||[]).flatMap(roots)),pick=[];
+ const take=list=>{for(const i of list){if(pick.length>=n)break;if(pick.includes(i))continue;const r=roots(DECK[i][0]);if(r.some(x=>used.has(x)))continue;pick.push(i);r.forEach(x=>used.add(x))}};
+ const names=new Set(seen);
+ take(shuffle(DECK.map((c,i)=>i).filter(i=>!names.has(DECK[i][0]))));
+ if(pick.length<n){seen=[];take(shuffle(DECK.map((c,i)=>i)))}
+ if(pick.length<n)for(const i of shuffle(DECK.map((c,i)=>i))){if(pick.length>=n)break;if(!pick.includes(i))pick.push(i)}
+ seen=seen.concat(pick.map(i=>DECK[i][0]));try{localStorage.setItem("chrono-pono-vues",JSON.stringify(seen))}catch(e){}
+ return pick}
+function startRound(){S.pile=shuffle(S.deck);S.passed=[];S.view="round";render()}
+function endRound(){
+ S.turn=(S.turn+1)%S.teams.length;
+ if(S.round<2){S.round++;startRound()}else{S.view="end";render()}
+}
+function start(data){
+ S=Object.assign(fresh(),saved.teams?{teams:saved.teams,size:saved.size||30,secs:saved.secs||45}:{},data&&data.view?data:{});
+ if(S.view==="play"){if(S.cur!=null)S.pile.push(S.cur);S.cur=null;S.view="pass"}
+ render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
